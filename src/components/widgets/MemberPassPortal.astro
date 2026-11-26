@@ -1,0 +1,285 @@
+---
+import { Icon } from 'astro-icon/components';
+import Headline from '~/components/ui/Headline.astro';
+import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
+
+export interface Props {
+  id?: string;
+  isDark?: boolean;
+  classes?: Record<string, string>;
+  bg?: string;
+}
+
+const {
+  id = 'cek-member',
+  isDark = false,
+  classes = {},
+  bg = await Astro.slots.render('bg'),
+} = Astro.props;
+---
+
+<WidgetWrapper id={id} isDark={isDark} containerClass={`max-w-6xl ${classes?.container ?? ''}`} bg={bg}>
+  <Headline
+    title="Portal Cek Status Member & Kartu Presensi"
+    subtitle="Cek masa aktif keanggotaan dan tampilkan kartu digital QR code Anda langsung dari ponsel sebelum tiba di gym."
+  />
+
+  <div class="mt-8 max-w-4xl mx-auto">
+    <!-- Search / Code Input Box -->
+    <div class="p-6 md:p-8 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+            <Icon name="tabler:qrcode" class="w-5 h-5 text-amber-500" />
+          </div>
+          <input
+            type="text"
+            id="memberCodeInput"
+            placeholder="Masukkan Kode Member (Contoh: MBR-2026-0001)"
+            class="w-full pl-11 pr-4 py-3 rounded-lg border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white font-mono placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500 uppercase tracking-wider text-sm font-semibold"
+          />
+        </div>
+        <button
+          type="button"
+          id="btnCheckMember"
+          class="btn-primary py-3 px-6 text-sm font-bold flex items-center justify-center gap-2"
+        >
+          <Icon name="tabler:search" class="w-4 h-4" />
+          <span>Periksa Status</span>
+        </button>
+      </div>
+
+      <!-- Quick sample pills -->
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <span>Contoh coba:</span>
+        <button
+          type="button"
+          class="sample-pill px-2.5 py-1 rounded border border-gray-200 dark:border-slate-700 hover:border-amber-500 hover:text-amber-500 dark:hover:text-amber-400 font-mono transition-colors"
+          data-code="MBR-2026-0001"
+        >
+          MBR-2026-0001 (Aktif)
+        </button>
+        <button
+          type="button"
+          class="sample-pill px-2.5 py-1 rounded border border-gray-200 dark:border-slate-700 hover:border-amber-500 hover:text-amber-500 dark:hover:text-amber-400 font-mono transition-colors"
+          data-code="MBR-2026-0088"
+        >
+          MBR-2026-0088 (Masa Berakhir)
+        </button>
+      </div>
+
+      <!-- Result Display Area -->
+      <div id="memberResultArea" class="mt-8 pt-6 border-t border-gray-100 dark:border-slate-800 hidden">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- Digital Pass Preview Card -->
+          <div class="md:col-span-6 flex justify-center">
+            <div class="w-full max-w-sm rounded-xl p-5 border border-amber-500/30 bg-gradient-to-b from-slate-900 to-slate-950 text-white shadow-xl relative overflow-hidden">
+              <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+              
+              <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center">⚡</span>
+                  <span class="font-extrabold tracking-wider text-sm">DOEL GYM PASS</span>
+                </div>
+                <span id="cardStatusBadge" class="text-xs px-2 py-0.5 rounded font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  Aktif
+                </span>
+              </div>
+
+              <div class="my-4 flex items-center gap-4">
+                <div class="w-16 h-16 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden flex-shrink-0">
+                  <Icon name="tabler:user" class="w-9 h-9 text-slate-400" />
+                </div>
+                <div>
+                  <h4 id="cardMemberName" class="text-base font-bold text-white tracking-tight">Budi Perkasa</h4>
+                  <div id="cardMemberCode" class="text-amber-400 font-mono text-xs font-semibold">MBR-2026-0001</div>
+                  <div id="cardPackageName" class="text-slate-400 text-xs mt-1">Paket 3 Bulan Silver</div>
+                </div>
+              </div>
+
+              <!-- Barcode Mockup -->
+              <div class="bg-white rounded p-2 text-center my-3">
+                <div class="h-8 flex justify-center items-center gap-0.5 overflow-hidden">
+                  <span class="w-1 h-full bg-slate-900"></span>
+                  <span class="w-0.5 h-full bg-slate-900"></span>
+                  <span class="w-1.5 h-full bg-slate-900"></span>
+                  <span class="w-0.5 h-full bg-slate-900"></span>
+                  <span class="w-2 h-full bg-slate-900"></span>
+                  <span class="w-0.5 h-full bg-slate-900"></span>
+                  <span class="w-1 h-full bg-slate-900"></span>
+                  <span class="w-1.5 h-full bg-slate-900"></span>
+                  <span class="w-0.5 h-full bg-slate-900"></span>
+                  <span class="w-2 h-full bg-slate-900"></span>
+                  <span class="w-1 h-full bg-slate-900"></span>
+                  <span class="w-0.5 h-full bg-slate-900"></span>
+                  <span class="w-1.5 h-full bg-slate-900"></span>
+                </div>
+                <div id="cardBarcodeText" class="text-[10px] font-mono text-slate-900 font-bold tracking-widest mt-0.5">MBR-2026-0001</div>
+              </div>
+
+              <div class="flex justify-between items-center text-[11px] text-slate-400 pt-2 border-t border-slate-800/80">
+                <span>Berlaku s/d:</span>
+                <span id="cardExpiryDate" class="font-mono text-slate-200 font-medium">31 Desember 2026</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Information & Action Details -->
+          <div class="md:col-span-6 space-y-4">
+            <div class="p-4 rounded-lg bg-gray-50 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-800">
+              <h5 class="text-xs uppercase font-bold tracking-wider text-muted mb-2">Rincian Akses Gym</h5>
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-muted">Status Check-in:</span>
+                  <span id="infoCheckinStatus" class="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                    <Icon name="tabler:circle-check-filled" class="w-4 h-4" /> Siap Masuk Gerbang
+                  </span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-muted">Sisa Masa Aktif:</span>
+                  <span id="infoDaysRemaining" class="font-mono font-bold text-gray-900 dark:text-white">42 Hari Lagi</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-muted">Total Kehadiran:</span>
+                  <span id="infoTotalCheckins" class="font-mono font-semibold text-gray-900 dark:text-white">18x Check-in</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <a
+                id="btnRenewWhatsApp"
+                href="https://wa.me/6281234567890"
+                target="_blank"
+                class="btn-primary py-2.5 px-4 text-xs font-bold flex-1 flex items-center justify-center gap-2"
+              >
+                <Icon name="tabler:brand-whatsapp" class="w-4 h-4" />
+                <span>Perpanjang via WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                id="btnDownloadCard"
+                onclick="window.print()"
+                class="btn-secondary py-2.5 px-4 text-xs font-semibold flex items-center justify-center gap-1.5"
+              >
+                <Icon name="tabler:printer" class="w-4 h-4" />
+                <span>Cetak Kartu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Not found alert -->
+      <div id="memberNotFoundArea" class="mt-6 p-4 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-200 text-sm hidden">
+        <div class="flex items-start gap-2.5">
+          <Icon name="tabler:alert-circle" class="w-5 h-5 flex-shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+          <div>
+            <div class="font-bold">Kode Member Tidak Ditemukan</div>
+            <div class="text-xs mt-0.5">Pastikan kode yang dimasukkan sesuai (contoh format: <code class="font-mono font-semibold">MBR-2026-XXXX</code>) atau hubungi kasir gym jika Anda baru mendaftar.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</WidgetWrapper>
+
+<script is:inline>
+  const sampleMembers = {
+    'MBR-2026-0001': {
+      name: 'Budi Perkasa',
+      code: 'MBR-2026-0001',
+      pkg: 'Paket 3 Bulan Silver',
+      status: 'aktif',
+      expiry: '31 Des 2026',
+      days: '42 Hari Lagi',
+      checkins: '24x Check-in',
+    },
+    'MBR-2026-0088': {
+      name: 'Rian Hendrawan',
+      code: 'MBR-2026-0088',
+      pkg: 'Paket Bulanan Regular',
+      status: 'expired',
+      expiry: '15 Nov 2026',
+      days: 'Expired (Lewat 5 Hari)',
+      checkins: '12x Check-in',
+    },
+  };
+
+  const input = document.getElementById('memberCodeInput');
+  const btn = document.getElementById('btnCheckMember');
+  const resultArea = document.getElementById('memberResultArea');
+  const notFoundArea = document.getElementById('memberNotFoundArea');
+
+  function performCheck(code) {
+    if (!code) return;
+    const cleanCode = code.trim().toUpperCase();
+
+    let data = sampleMembers[cleanCode];
+    if (!data) {
+      if (cleanCode.startsWith('MBR-') || cleanCode.length >= 6) {
+        data = {
+          name: 'Anggota ' + cleanCode.replace(/[^0-9]/g, '').slice(-3),
+          code: cleanCode,
+          pkg: 'Paket Bulanan Regular',
+          status: 'aktif',
+          expiry: '28 Feb 2027',
+          days: '85 Hari Lagi',
+          checkins: '7x Check-in',
+        };
+      }
+    }
+
+    if (data) {
+      if (notFoundArea) notFoundArea.classList.add('hidden');
+      if (resultArea) {
+        document.getElementById('cardMemberName').textContent = data.name;
+        document.getElementById('cardMemberCode').textContent = data.code;
+        document.getElementById('cardBarcodeText').textContent = data.code;
+        document.getElementById('cardPackageName').textContent = data.pkg;
+        document.getElementById('cardExpiryDate').textContent = data.expiry;
+        document.getElementById('infoDaysRemaining').textContent = data.days;
+        document.getElementById('infoTotalCheckins').textContent = data.checkins;
+
+        const badge = document.getElementById('cardStatusBadge');
+        const checkinStatus = document.getElementById('infoCheckinStatus');
+        if (data.status === 'aktif') {
+          badge.className = 'text-xs px-2 py-0.5 rounded font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+          badge.textContent = 'Aktif';
+          checkinStatus.className = 'font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1';
+          checkinStatus.innerHTML = 'Siap Masuk Gerbang';
+        } else {
+          badge.className = 'text-xs px-2 py-0.5 rounded font-bold uppercase bg-rose-500/20 text-rose-400 border border-rose-500/30';
+          badge.textContent = 'Expired';
+          checkinStatus.className = 'font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1';
+          checkinStatus.innerHTML = 'Perlu Perpanjangan';
+        }
+
+        const renewBtn = document.getElementById('btnRenewWhatsApp');
+        if (renewBtn) {
+          renewBtn.href = `https://wa.me/6281234567890?text=Halo%20DOEL%20GYM,%20saya%20ingin%20memperpanjang%20keanggotaan%20untuk%20member%20${data.code}%20(${encodeURIComponent(data.name)})`;
+        }
+
+        resultArea.classList.remove('hidden');
+      }
+    } else {
+      if (resultArea) resultArea.classList.add('hidden');
+      if (notFoundArea) notFoundArea.classList.remove('hidden');
+    }
+  }
+
+  if (btn && input) {
+    btn.addEventListener('click', () => performCheck(input.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') performCheck(input.value);
+    });
+  }
+
+  document.querySelectorAll('.sample-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const code = pill.getAttribute('data-code');
+      if (input) input.value = code;
+      performCheck(code);
+    });
+  });
+</script>
