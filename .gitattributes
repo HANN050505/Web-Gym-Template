@@ -1,0 +1,16 @@
+# GitHub Linguist Language Overrides
+# Memastikan repositori terdeteksi sebagai HTML, CSS, dan JavaScript
+
+*.html linguist-detectable=true
+*.html linguist-language=HTML
+*.html -linguist-generated
+
+*.css linguist-detectable=true
+*.css linguist-language=CSS
+*.css -linguist-generated
+
+*.js linguist-detectable=true
+*.js linguist-language=JavaScript
+*.js -linguist-generated
+
+_astro/** -linguist-generated
